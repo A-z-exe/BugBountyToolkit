@@ -193,4 +193,109 @@ class EndpointDiscoveryModule(BaseModule):
         for match in _ROBOTS_ALLOW_RE.findall(text) + _ROBOTS_DISALLOW_RE.findall(text):
             path = match.strip()
             if path and not path.startswith(("http://", "https://", "#", "*")):
-                full = urljoin("http://exampl
+                full = urljoin("http://example.com/", path)
+                if parsed.path and len(parsed.path) <= 250 and parsed.path not in discovered:
+                    discovered[parsed.path] = "robots.txt"
+
+    @staticmethod
+    def _extract_from_sitemap(discovered: Dict[str, str], text: str) -> None:
+        for loc in _SITEMAP_LOC_RE.findall(text or ""):
+            loc = loc.strip()
+            if not loc.startswith(("http://", "https://")):
+                continue
+            parsed = urlparse(loc)
+            if parsed.path and len(parsed.path) <= 250 and parsed.path not in discovered:
+                discovered[parsed.path] = "sitemap.xml"
+
+    def _probe_debug_endpoints(self, base_url: str, origin: str) -> List[Finding]:
+        findings: List[Finding] = []
+        probes = [
+            "/debug", "/trace", "/server-status", "/server-info",
+            "/actuator", "/actuator/health", "/actuator/env",
+            "/admin", "/administrator", "/console",
+            "/swagger-ui.html", "/swagger/index.html",
+            "/api-docs", "/openapi.json",
+            "/.env", "/.git/HEAD",
+            "/graphql", "/graphiql",
+            "/wp-admin", "/wp-login.php",
+        ]
+        alive: List[str] = []
+        for path in probes:
+            url = urljoin(origin, path)
+            try:
+                resp = self.http.get(url, timeout=5)
+            except Exception:  # noqa: BLE001
+                continue
+            if resp is None:
+                continue
+            if resp.status_code in (200, 401, 403):
+                alive.append(f"{url} (HTTP {resp.status_code})")
+        if alive:
+            findings.append(
+                Finding(
+                    title=f"Debug/test endpoint(s) reachable ({len(alive)})",
+                    severity="medium",
+                    category="endpoint-discovery",
+                    target=base_url,
+                    description=(
+                        "One or more diagnostic, administrative or development-only paths returned "
+                        "a non-error response. These can leak configuration, internals or allow "
+                        "unauthorised access when left exposed in production."
+                    ),
+                    evidence="\n".join(f"  {u}" for u in alive[:20]),
+                    remediation=(
+                        "Disable or restrict access to all debug, admin and diagnostic interfaces "
+                        "in production environments. Use network-level controls and authentication."
+                    ),
+                    confidence="high",
+                )
+            )
+        return findings
+
+    def _check_graphql(
+        self, base_url: str, origin: str, html: str, discovered: Dict[str, str]
+    ) -> List[Finding]:
+        findings: List[Finding] = []
+        hit_urls: List[str] = []
+        for hint in _GRAPHQL_HINTS:
+            url = urljoin(origin, hint)
+            if url in discovered:
+                hit_urls.append(url)
+                continue
+            try:
+                resp = self.http.get(url, timeout=5)
+            except Exception:  # noqa: BLE001
+                continue
+            if resp is None:
+                continue
+            body = (resp.text or "").lower()
+            status = resp.status_code
+            is_endpoint = status in (200, 400, 405)
+            has_gql_signals = any(
+                kw in body
+                for kw in ("graphql", "gql", '"query"', '"mutation"', "__schema", "playground", "graphiql")
+            )
+            html_has_hint = any(h in html.lower() for h in ("graphql", "gql"))
+            if is_endpoint and (has_gql_signals or html_has_hint or hint.endswith("/graphql")):
+                hit_urls.append(f"{url} (HTTP {status})")
+        if hit_urls:
+            findings.append(
+                Finding(
+                    title="GraphQL endpoint detected",
+                    severity="medium",
+                    category="endpoint-discovery",
+                    target=base_url,
+                    description=(
+                        "One or more GraphQL-related paths responded or were referenced in page "
+                        "source. GraphQL APIs may expose introspection and bulk data access if "
+                        "not hardened."
+                    ),
+                    evidence="\n".join(f"  {u}" for u in hit_urls[:10]),
+                    remediation=(
+                        "Disable introspection in production, enforce query depth/complexity limits, "
+                        "and add authentication/authorisation checks on the GraphQL entry point."
+                    ),
+                    confidence="high",
+                )
+            )
+        return findings
