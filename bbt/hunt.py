@@ -205,6 +205,8 @@ class HuntOrchestrator:
 
         ran: List[str] = []
         skipped: List[Dict[str, str]] = []
+
+        eligible = []
         for module_cls in modules_for_mode("full"):
             name = module_cls.name
             if name == "network" and not self.config.scan_network:
@@ -227,16 +229,34 @@ class HuntOrchestrator:
                 )
                 continue
             self.ui.info(f"Module: {name} - {module.description}")
-            try:
-                produced = module.run(target) or []
-            except Exception as exc:  # noqa: BLE001 - isolate module failures
-                self.log.exception("module %s crashed", name)
-                self.ui.error(f"Module {name} failed: {exc}")
-                skipped.append({"module": name, "reason": f"crashed: {exc}"})
-                continue
-            for finding in produced:
-                ctx.add_finding(finding)
-            ran.append(name)
+            eligible.append(module)
+
+        if self.config.parallel_recon:
+            from .recon_runner import run_modules_parallel
+            self.ui.info("Running modules in parallel (--parallel enabled)")
+            results = run_modules_parallel(ctx, target, [type(m) for m in eligible], max_workers=4)
+            for item in results:
+                mod_name = item["module"]
+                status = item["status"]
+                if status == "ran":
+                    ran.append(mod_name)
+                elif status == "skipped":
+                    skipped.append({"module": mod_name, "reason": "skipped"})
+                else:
+                    skipped.append({"module": mod_name, "reason": f"failed: {item.get('error', '')}"})
+        else:
+            for module in eligible:
+                name = module.name
+                try:
+                    produced = module.run(target) or []
+                except Exception as exc:  # noqa: BLE001 - isolate module failures
+                    self.log.exception("module %s crashed", name)
+                    self.ui.error(f"Module {name} failed: {exc}")
+                    skipped.append({"module": name, "reason": f"crashed: {exc}"})
+                    continue
+                for finding in produced:
+                    ctx.add_finding(finding)
+                ran.append(name)
         return ran, skipped
 
     # ------------------------------------------------------------------

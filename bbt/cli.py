@@ -155,6 +155,7 @@ def build_config(
         ),
         aggressive=args.aggressive,
         hunt_deep=bool(getattr(args, "deep", False)),
+        parallel_recon=bool(getattr(args, "parallel", False)),
         screenshots=bool(getattr(args, "screenshots", False)),
         max_tool_findings=getattr(args, "max_tool_findings", 200),
         allow_private=bool(getattr(args, "allow_private", False)),
@@ -246,6 +247,8 @@ def parse_arguments(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
                         help="Authorized host/domain/URL/CIDR for -m auto. Repeatable.")
     parser.add_argument("--deep", action="store_true",
                         help="Auto mode: also run ffuf, nikto, nmap and subfinder (slower).")
+    parser.add_argument("--parallel", action="store_true",
+                        help="Run applicable modules concurrently (uses threads, respects rate limit).")
     parser.add_argument("--screenshots", action="store_true",
                         help="Auto mode: capture a screenshot with gowitness when installed.")
     parser.add_argument("--max-tool-findings", type=int, default=200,

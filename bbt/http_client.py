@@ -7,6 +7,7 @@ returns ``None`` instead of raising, so modules can stay readable.
 from __future__ import annotations
 
 import logging
+import time as _time
 from typing import Dict, Optional
 from urllib.parse import urljoin, urlparse
 
@@ -66,6 +67,9 @@ class HttpClient:
         **kwargs,
     ) -> Optional[requests.Response]:
         self.limiter.wait()
+        delay = getattr(self.config, "request_delay", 0.0)
+        if delay > 0:
+            _time.sleep(delay)
         kwargs.setdefault("timeout", self.config.timeout)
         kwargs.setdefault("verify", self.config.verify_tls)
         follow = self.config.follow_redirects if allow_redirects is None else allow_redirects

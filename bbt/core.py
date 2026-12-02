@@ -18,6 +18,7 @@ from .modules.info import InfoModule
 from .modules.injection import InjectionModule
 from .modules.network import NetworkModule
 from .modules.ssrf import SsrfModule
+from .modules.endpoint_discovery import EndpointDiscoveryModule
 from .modules.subdomain import SubdomainModule
 from .modules.web import WebModule
 from .modules.wordpress import WordpressModule
@@ -34,6 +35,7 @@ MODULE_CLASSES: Dict[str, Type[BaseModule]] = {
     "api": ApiModule,
     "authz": AuthzModule,
     "ssrf": SsrfModule,
+    "endpoint_discovery": EndpointDiscoveryModule,
     "subdomain": SubdomainModule,
     "injection": InjectionModule,
 }
@@ -43,7 +45,7 @@ MODULE_CLASSES: Dict[str, Type[BaseModule]] = {
 MODE_MODULES: Dict[str, List[str]] = {
     "info": ["info", "subdomain"],
     "network": ["network"],
-    "web": ["web", "wordpress", "ssrf", "authz"],
+    "web": ["web", "wordpress", "endpoint_discovery", "ssrf", "authz"],
     "api": ["api", "authz", "ssrf"],
     "injection": ["injection"],
     "full": [
@@ -55,6 +57,7 @@ MODE_MODULES: Dict[str, List[str]] = {
         "api",
         "authz",
         "ssrf",
+        "endpoint_discovery",
         "injection",
     ],
     # Auto mode is executed by bbt.hunt.HuntOrchestrator; the same module set is
@@ -68,6 +71,7 @@ MODE_MODULES: Dict[str, List[str]] = {
         "api",
         "authz",
         "ssrf",
+        "endpoint_discovery",
         "injection",
     ],
 }

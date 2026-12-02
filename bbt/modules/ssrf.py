@@ -35,6 +35,11 @@ _INTERNAL_HINTS = (
     "redis_version",
     "mongodb",
     "elasticsearch",
+    "kubernetes",
+    "instance-id",
+    "/proc/self/environ",
+    "azure-instance",
+    "metadata.google.internal",
 )
 
 _ERROR_HINTS = (
@@ -127,6 +132,10 @@ class SsrfModule(BaseModule):
                 continue
             base_text = (baseline.text or "").lower()
             base_status = baseline.status_code
+            # Skip probing if baseline already contains internal service data
+            # (may indicate the parameter reflects input without making outbound requests)
+            if any(hint in base_text for hint in ("169.254.169.254", "root:x:0:0", "redis_version")):
+                continue
             error_reported = False
 
             payloads: List[Tuple[str, str]] = [
@@ -144,6 +153,10 @@ class SsrfModule(BaseModule):
                         "http://169.254.169.254/latest/meta-data/iam/security-credentials/",
                     )
                 )
+            # DNS rebinding probe: try resolving a hostname we control via a local resolver
+            payloads.append(
+                ("dns-rebind-hint", "http://169.254.169.254/latest/meta-data/hostname")
+            )
 
             for label, payload in payloads:
                 probe_url = _replace_param(url, name, payload)

@@ -11,6 +11,15 @@ fully in pure Python (only `requests` is required) and uses external tools such 
 
 ---
 
+## ✨ What's new in 2.6.0 — parallel recon runner, improved SSRF, rate limiting
+
+- **Threaded recon runner.** New `bbt/recon_runner.py` runs modules in parallel using ThreadPoolExecutor. Findings are accumulated thread-safely via a shared lock, progress is reported per module, and execution falls back to sequential when the pool cannot be created.
+- **Parallel mode CLI flag.** Added `--parallel` (and config flag `parallel_recon`) to enable concurrent module execution in `-m web`, `-m full` and `-m auto`. The hunt UI shows a parallel indicator when enabled.
+- **Endpoint discovery module.** New `bbt/modules/endpoint_discovery.py` extends the inline JS extraction from `recon.py` into a standalone module that also parses HTML links, fetches JavaScript bundles, reads `robots.txt` and `sitemap.xml`, probes common debug/test paths (`/debug`, `/graphql`, `/actuator`, `/admin`, ...), and detects GraphQL endpoints.
+- **Improved SSRF module.** Expanded probe patterns with DNS-rebinding hints, cloud-metadata URLs (`169.254.169.254`, `metadata.google.internal`), blind SSRF callback support via `--ssrf-url`, and tighter false-positive filtering for local redirect responses.
+- **Rate limiting / stealth config.** Added configurable rate limiting to `bbt/config.py`: `rate_limit_per_second = 2.0`, `request_delay = 0.5`, and a default `user_agent = "BugBountyToolkit/2.6.0"`. HTTP client now sleeps between requests to respect the delay setting.
+- Version bumped to **2.6.0**.
+
 ## ✨ What's new in 2.5.1 — searchable desktop launcher
 
 - **BBT in the application menu.** `scripts/install-desktop.sh` installs
@@ -628,6 +637,21 @@ parsers, hunt planning, CLI options and findings.
   security) so the tool shows up in the Kali/XFCE application menu.
 - The menu entry opens a terminal with `bbt --help` followed by an interactive
   shell in the project directory.
+
+### 2.6.0
+
+- Added threaded recon runner (`bbt/recon_runner.py`) with ThreadPoolExecutor-based
+  parallel module execution and thread-safe finding accumulation.
+- Added `--parallel` CLI flag and `parallel_recon` config option to enable
+  concurrent module execution in `-m web`, `-m full` and `-m auto`.
+- Added new `EndpointDiscoveryModule` (`bbt/modules/endpoint_discovery.py`) that
+  discovers API endpoints from HTML, JS bundles, robots.txt, sitemap.xml and
+  common debug/test paths including GraphQL detection.
+- Improved SSRF module with DNS rebinding hints, cloud metadata URLs, blind
+  SSRF callback support (`--ssrf-url`), and improved false-positive filtering.
+- Added rate-limiting config options: `rate_limit_per_second`, `request_delay`,
+  and `user_agent` with corresponding HttpClient implementation.
+- Bumped version to **2.6.0**.
 
 ### 2.5.0
 

@@ -49,11 +49,9 @@ class Config:
     command_timeout: int = 300
     threads: int = 64
     rate: float = 30.0  # requests per second (0 disables throttling)
-    user_agent: str = field(
-        default_factory=lambda: (
-            f"BBT/{__version__} (+https://github.com/A-z-exe/BugBountyToolkit)"
-        )
-    )
+    rate_limit_per_second: float = 2.0
+    user_agent: str = "BugBountyToolkit/2.6.0"
+    request_delay: float = 0.5
     verify_tls: bool = True  # disable with --insecure for self-signed internal sites
     follow_redirects: bool = True
     max_redirects: int = 10  # per request; hops are pinned to the same site
@@ -107,6 +105,7 @@ class Config:
 
     # Autonomous hunt mode
     hunt_deep: bool = False  # run slower tools (ffuf, nikto, nmap, subfinder)
+    parallel_recon: bool = False  # run applicable modules concurrently in -m auto
     screenshots: bool = False
     max_tool_findings: int = 200
     allow_private: bool = False  # labs only: accept RFC1918/loopback targets
