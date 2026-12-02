@@ -10,6 +10,16 @@ fully in pure Python (only `requests` is required) and uses external tools such 
 > bounty program. Unauthorized access is illegal. You are responsible for your actions.
 
 ---
+## 📦 Related Projects
+
+| Project | Description | Version |
+|---------|-------------|---------|
+| [**dns-intel**](https://github.com/A-z-exe/dns-intel) | DNS recon & asset discovery platform | v0.3.0 |
+| [**SchnellVPN**](https://github.com/A-z-exe/SchnellVPN) | Xray-core VPN client for Android/Desktop | v1.6.9 |
+| [**bbt-os**](https://github.com/A-z-exe/bbt-os) | Kali-based bug bounty workstation overlay | — |
+| [**temp-mail-generator**](https://github.com/A-z-exe/temp-mail-generator) | Disposable email with verification extraction | — |
+
+All projects are open-source under MIT License.
 
 ## ✨ What's new in 2.6.0 — parallel recon runner, improved SSRF, rate limiting
 
