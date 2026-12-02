@@ -233,7 +233,7 @@ class HuntOrchestrator:
 
         if self.config.parallel_recon:
             from .recon_runner import run_modules_parallel
-            self.ui.info("Running modules in parallel (--parallel enabled)")
+            self.ui.info("[Parallel mode] Running modules concurrently")
             results = run_modules_parallel(ctx, target, [type(m) for m in eligible], max_workers=4)
             for item in results:
                 mod_name = item["module"]
