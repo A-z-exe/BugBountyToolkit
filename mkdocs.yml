@@ -1,0 +1,80 @@
+site_name: BugBountyToolkit
+site_description: Advanced bug bounty toolkit with parallel recon, endpoint discovery, SSRF testing & rate limiting
+site_url: https://a-z-exe.github.io/BugBountyToolkit/
+repo_url: https://github.com/A-z-exe/BugBountyToolkit
+repo_name: A-z-exe/BugBountyToolkit
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 AmirHossein Zarei (A-z-exe)
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [bbt]
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Installation: getting-started/installation.md
+      - Quick Start: getting-started/quickstart.md
+      - Configuration: getting-started/configuration.md
+  - Modules:
+      - Endpoint Discovery: modules/endpoint-discovery.md
+      - SSRF Testing: modules/ssrf.md
+      - Rate Limiting: modules/rate-limiting.md
+      - Recon Runner: modules/recon-runner.md
+  - Advanced:
+      - Custom Modules: advanced/custom-modules.md
+      - Parallel Execution: advanced/parallel.md
+      - Output Formats: advanced/output.md
+  - CLI Reference: cli.md
+  - Contributing: contributing.md
+  - Changelog: changelog.md
+
+markdown_extensions:
+  - admonition
+  - codehilite:
+      guess_lang: false
+      linenums: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
