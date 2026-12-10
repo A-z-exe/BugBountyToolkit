@@ -8,7 +8,6 @@ copyright: Copyright &copy; 2026 AmirHossein Zarei (A-z-exe)
 
 theme:
   name: material
-  custom_dir: overrides
   palette:
     - scheme: default
       primary: indigo
@@ -35,6 +34,8 @@ theme:
     repo: fontawesome/brands/github
   meta_generator_tag: false
 
+hooks:
+  - hooks/inject_meta.py
 plugins:
   - search
   - meta
