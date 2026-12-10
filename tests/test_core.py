@@ -32,6 +32,7 @@ class ModeRegistryTests(unittest.TestCase):
                 "api",
                 "authz",
                 "ssrf",
+                "endpoint_discovery",
                 "injection",
             ],
         )

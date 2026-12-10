@@ -11,9 +11,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, List, Type
 
-from .config import Config
 from .context import ScanContext
-from .findings import FindingsStore
 from .modules.base import BaseModule
 from .target import Target
 from .ui import UI

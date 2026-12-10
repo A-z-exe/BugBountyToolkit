@@ -6,7 +6,6 @@ Returns findings with severity based on sensitivity.
 """
 from __future__ import annotations
 
-import json
 import re
 from typing import Dict, List
 from urllib.parse import urljoin, urlparse
@@ -193,7 +192,7 @@ class EndpointDiscoveryModule(BaseModule):
         for match in _ROBOTS_ALLOW_RE.findall(text) + _ROBOTS_DISALLOW_RE.findall(text):
             path = match.strip()
             if path and not path.startswith(("http://", "https://", "#", "*")):
-                full = urljoin("http://example.com/", path)
+                parsed = urlparse(urljoin("http://example.com/", path))
                 if parsed.path and len(parsed.path) <= 250 and parsed.path not in discovered:
                     discovered[parsed.path] = "robots.txt"
 
