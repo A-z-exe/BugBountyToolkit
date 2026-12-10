@@ -45,19 +45,13 @@ nav:
   - Getting Started:
       - Installation: getting-started/installation.md
       - Quick Start: getting-started/quickstart.md
-      - Configuration: getting-started/configuration.md
   - Modules:
       - Endpoint Discovery: modules/endpoint-discovery.md
-      - SSRF Testing: modules/ssrf.md
-      - Rate Limiting: modules/rate-limiting.md
-      - Recon Runner: modules/recon-runner.md
   - Advanced:
-      - Custom Modules: advanced/custom-modules.md
       - Parallel Execution: advanced/parallel.md
-      - Output Formats: advanced/output.md
-  - CLI Reference: cli.md
-  - Contributing: contributing.md
-  - Changelog: changelog.md
+  - RFID / NFC:
+      - Assessment Methodology: rfid-nfc-assessment.md
+      - Report Template: rfid-nfc-report-template.md
 
 markdown_extensions:
   - admonition
