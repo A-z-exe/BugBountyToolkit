@@ -8,6 +8,7 @@ copyright: Copyright &copy; 2026 AmirHossein Zarei (A-z-exe)
 
 theme:
   name: material
+  custom_dir: overrides
   palette:
     - scheme: default
       primary: indigo
