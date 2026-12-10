@@ -36,6 +36,9 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Build site
         run: mkdocs build --clean
+      - name: Add robots.txt
+        run: |
+          printf 'User-agent: *\nAllow: /\n\nSitemap: https://a-z-exe.github.io/BugBountyToolkit/sitemap.xml\n' > site/robots.txt
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

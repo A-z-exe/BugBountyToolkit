@@ -32,9 +32,11 @@ theme:
     - content.code.annotate
   icon:
     repo: fontawesome/brands/github
+  meta_generator_tag: false
 
 plugins:
   - search
+  - meta
   - mkdocstrings:
       handlers:
         python:
