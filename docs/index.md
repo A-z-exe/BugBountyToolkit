@@ -37,9 +37,8 @@ bbt scan example.com --modules endpoint_discovery,ssrf
 
 - [Installation](getting-started/installation.md)
 - [Quick Start](getting-started/quickstart.md)
-- [Configuration](getting-started/configuration.md)
+- [RFID/NFC Assessment](rfid-nfc-assessment.md)
 - [Modules](modules/endpoint-discovery.md)
-- [CLI Reference](cli.md)
 
 ---
 
