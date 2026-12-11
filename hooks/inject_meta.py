@@ -22,18 +22,26 @@ def _og_block(page_title: str, og_url: str) -> str:
         '<meta property="og:title" content="%s">\n'
         '<meta property="og:description" content="%s">\n'
         '<meta property="og:url" content="%s">\n'
-        '<meta name="twitter:card" content="summary">\n'
+        '<meta property="og:image" content="%s">\n'
+        '<meta property="og:image:width" content="1200">\n'
+        '<meta property="og:image:height" content="630">\n'
+        '<meta property="og:image:alt" content="%s - official site">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
         '<meta name="twitter:title" content="%s">\n'
         '<meta name="twitter:description" content="%s">\n'
         '<meta name="twitter:site" content="%s">\n'
+        '<meta name="twitter:image" content="%s">\n'
     ) % (
         TITLE,
         page_title,
         DESC,
         og_url,
+        SITE_URL + "/og-image.png",
+        TITLE,
         page_title,
         DESC,
         TWITTER_SITE,
+        SITE_URL + "/og-image.png",
     )
 
 
